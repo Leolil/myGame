@@ -8,22 +8,22 @@
         <span>弹药: {{ gameState.ammo }}</span>
       </div>
     </div>
-    
+
     <div class="game-container">
-      <canvas 
-        ref="gameCanvas" 
-        width="1000" 
+      <canvas
+        ref="gameCanvas"
+        width="1000"
         height="600"
         @keydown="handleKeyDown"
         @keyup="handleKeyUp"
         tabindex="0"
       ></canvas>
-      
+
       <!-- 游戏设置弹框 -->
       <div v-if="showSettings" class="game-settings">
         <div class="settings-modal">
           <h2>游戏设置</h2>
-          
+
           <div class="setting-group">
             <label>游戏难度：</label>
             <select v-model="gameSettings.difficulty">
@@ -32,7 +32,7 @@
               <option value="hard">困难</option>
             </select>
           </div>
-          
+
           <div class="setting-group">
             <label>主角生命值：</label>
             <select v-model="gameSettings.lives">
@@ -41,7 +41,7 @@
               <option value="200">200</option>
             </select>
           </div>
-          
+
           <div class="setting-group">
             <label>弹药类型：</label>
             <select v-model="gameSettings.ammoType">
@@ -49,7 +49,7 @@
               <option value="limited">有限弹药</option>
             </select>
           </div>
-          
+
           <div class="setting-group">
             <label>怪物数量：</label>
             <select v-model="gameSettings.enemyCount">
@@ -58,14 +58,16 @@
               <option value="high">大量</option>
             </select>
           </div>
-          
+
           <div class="settings-buttons">
-            <button @click="startGameWithSettings" class="start-button">开始游戏</button>
+            <button @click="startGameWithSettings" class="start-button">
+              开始游戏
+            </button>
           </div>
         </div>
       </div>
     </div>
-    
+
     <div class="game-controls">
       <p>控制说明：</p>
       <p>方向键 - 左右移动/下键蹲下/上键调整射击方向</p>
@@ -73,13 +75,13 @@
       <p>X/空格 键 - 跳跃</p>
       <p>R - 重新开始游戏</p>
     </div>
-    
+
     <div v-if="gameState.gameOver" class="game-over">
       <h2>游戏结束</h2>
       <p>最终分数: {{ gameState.score }}</p>
       <button @click="restartGame">重新开始</button>
     </div>
-    
+
     <div v-if="gameState.paused" class="game-paused">
       <h2>游戏暂停</h2>
       <p>按P键继续游戏</p>
@@ -250,14 +252,14 @@ const startGameWithSettings = () => {
 const applyGameSettings = () => {
   // 设置生命值
   gameState.lives = parseInt(gameSettings.lives)
-  
+
   // 设置弹药类型
   if (gameSettings.ammoType === 'infinite') {
     gameState.ammo = Infinity
   } else {
     gameState.ammo = 100 // 有限弹药
   }
-  
+
   // 设置难度相关参数
   switch (gameSettings.difficulty) {
     case 'easy':
@@ -273,7 +275,7 @@ const applyGameSettings = () => {
       gameConfig.enemySpawnRate = 0.005
       break
   }
-  
+
   // 设置怪物数量
   switch (gameSettings.enemyCount) {
     case 'low':
@@ -292,7 +294,7 @@ const applyGameSettings = () => {
 const initGame = () => {
   gameState.canvas = gameCanvas.value
   gameState.ctx = gameState.canvas.getContext('2d')
-  
+
   // 根据设置初始化玩家
   gameObjects.player = {
     x: 100,
@@ -311,13 +313,13 @@ const initGame = () => {
     animationFrame: 0, // 动画帧
     isMoving: false // 是否在移动
   }
-  
+
   // 应用游戏设置
   applyGameSettings()
-  
+
   // 初始化平台
   initPlatforms()
-  
+
   // 清空游戏对象
   gameObjects.enemies = []
   gameObjects.bullets = []
@@ -327,7 +329,7 @@ const initGame = () => {
   gameObjects.bosses = []
   gameObjects.bossBullets = []
   gameObjects.laserBeam = null
-  
+
   // 重置游戏状态
   gameState.gameOver = false
   gameState.paused = false
@@ -337,7 +339,7 @@ const initGame = () => {
   gameState.generatedChunks.clear()
   gameState.enemyCount = 0
   gameState.lastBossSpawnAt = 0
-  
+
   // 开始游戏循环
   startGame()
 }
@@ -378,10 +380,10 @@ const update = (currentTime) => {
     gameLoop.value = requestAnimationFrame(update)
     return
   }
-  
+
   const deltaTime = currentTime - lastTime.value
   lastTime.value = currentTime
-  
+
   updatePlayer()
   updateEnemies()
   updateBullets()
@@ -399,16 +401,16 @@ const update = (currentTime) => {
   generateMapChunks()
   updateCamera()
   render()
-  
+
   gameLoop.value = requestAnimationFrame(update)
 }
 
 // 更新玩家
 const updatePlayer = () => {
   if (!gameObjects.player) return
-  
+
   const player = gameObjects.player
-  
+
   // 处理水平移动（方向键）
   if (keys['ArrowLeft']) {
     player.vx = -gameConfig.playerSpeed
@@ -422,7 +424,7 @@ const updatePlayer = () => {
     player.vx = 0
     player.isMoving = false
   }
-  
+
   // 处理跳跃
   if (keys['x'] || keys['X'] || keys[' '] || keys['Space']) {
     if (player.onGround) {
@@ -430,31 +432,31 @@ const updatePlayer = () => {
       player.onGround = false
     }
   }
-  
+
   // 处理蹲下（方向下键）
   player.crouching = !!keys['ArrowDown']
-  
+
   // 应用重力
   if (!player.onGround) {
     player.vy += gameConfig.gravity
   }
-  
+
   // 更新位置
   const oldX = player.x
   player.x += player.vx
   player.y += player.vy
-  
+
   // 更新距离（只计算向右移动）
   if (player.x > oldX) {
     gameState.distance += player.x - oldX
   }
-  
+
   // 边界检查 - 只限制左边界
   if (player.x < 0) player.x = 0
-  
+
   // 检查平台碰撞
   checkPlatformCollision(player)
-  
+
   // 更新无敌时间
   if (player.invulnerable) {
     player.invulnerableTime--
@@ -462,7 +464,7 @@ const updatePlayer = () => {
       player.invulnerable = false
     }
   }
-  
+
   // 更新动画帧
   if (player.isMoving && player.onGround) {
     player.animationFrame++
@@ -477,13 +479,13 @@ const updatePlayer = () => {
 // 检查平台碰撞
 const checkPlatformCollision = (player) => {
   player.onGround = false
-  
+
   gameObjects.platforms.forEach(platform => {
     if (player.x < platform.x + platform.width &&
         player.x + player.width > platform.x &&
         player.y < platform.y + platform.height &&
         player.y + player.height > platform.y) {
-      
+
       // 从上方落下
       if (player.vy > 0 && player.y < platform.y) {
         player.y = platform.y - player.height
@@ -505,7 +507,7 @@ const checkPlatformCollision = (player) => {
       }
     }
   })
-  
+
   // 检查地面
   if (player.y >= gameConfig.gameHeight - player.height) {
     player.y = gameConfig.gameHeight - player.height
@@ -525,22 +527,22 @@ const updateEnemies = () => {
       enemy.vx = -gameConfig.enemySpeed
       enemy.facing = -1
     }
-    
+
     // 应用重力
     enemy.vy += gameConfig.gravity
-    
+
     // 更新位置
     enemy.x += enemy.vx
     enemy.y += enemy.vy
-    
+
     // 检查平台碰撞
     checkPlatformCollision(enemy)
-    
+
     // 敌人射击
     if (Math.random() < 0.01) {
       enemyShoot(enemy)
     }
-    
+
     // 移除超出屏幕的敌人
     if (enemy.x < gameConfig.camera.x - 100 || enemy.x > gameConfig.camera.x + gameConfig.gameWidth + 100) {
       gameObjects.enemies.splice(index, 1)
@@ -553,9 +555,9 @@ const updateBullets = () => {
   gameObjects.bullets = gameObjects.bullets.filter(bullet => {
     bullet.x += bullet.vx
     bullet.y += bullet.vy
-    
+
     // 移除超出边界的子弹
-    return bullet.x >= gameConfig.camera.x - 50 && 
+    return bullet.x >= gameConfig.camera.x - 50 &&
            bullet.x <= gameConfig.camera.x + gameConfig.gameWidth + 50 &&
            bullet.y >= -50 && bullet.y <= gameConfig.gameHeight + 50
   })
@@ -566,9 +568,9 @@ const updateEnemyBullets = () => {
   gameObjects.enemyBullets = gameObjects.enemyBullets.filter(bullet => {
     bullet.x += bullet.vx
     bullet.y += bullet.vy
-    
+
     // 移除超出边界的子弹
-    return bullet.x >= gameConfig.camera.x - 50 && 
+    return bullet.x >= gameConfig.camera.x - 50 &&
            bullet.x <= gameConfig.camera.x + gameConfig.gameWidth + 50 &&
            bullet.y >= -50 && bullet.y <= gameConfig.gameHeight + 50
   })
@@ -581,7 +583,7 @@ const updateParticles = () => {
     particle.y += particle.vy
     particle.life--
     particle.alpha = particle.life / particle.maxLife
-    
+
     return particle.life > 0
   })
 }
@@ -591,7 +593,7 @@ const updateSupplyBoxes = () => {
   gameObjects.supplyBoxes = gameObjects.supplyBoxes.filter(box => {
     box.y += gameConfig.supplyBoxFallSpeed
     box.rotation += 0.1
-    
+
     // 移除超出屏幕的补给箱
     return box.y < gameConfig.gameHeight + 50
   })
@@ -600,28 +602,28 @@ const updateSupplyBoxes = () => {
 // 更新激光射线
 const updateLaserBeam = () => {
   const weapon = weaponConfig.laser
-  
+
   // 激光能量自动恢复（当没有使用激光时）
   if (!keys['c'] && !keys['C'] && gameState.weaponType === 'laser') {
     gameState.laserEnergy += weapon.energyCost * 2 // 恢复速度比消耗快
     gameState.laserEnergy = Math.min(weapon.maxEnergy, gameState.laserEnergy)
   }
-  
+
   if (!gameObjects.laserBeam) return
-  
+
   const beam = gameObjects.laserBeam
-  
+
   // 如果激光能量耗尽或没有按住射击键，停止激光
   if (gameState.laserEnergy <= 0 || !keys['c'] && !keys['C']) {
     beam.active = false
     gameObjects.laserBeam = null
     return
   }
-  
+
   // 计算激光射线的终点
   let endX = beam.startX
   let endY = beam.startY
-  
+
   switch (beam.direction) {
     case 'right':
       endX = beam.startX + gameConfig.gameWidth * 2 // 延伸到屏幕外
@@ -633,13 +635,13 @@ const updateLaserBeam = () => {
       endY = beam.startY - gameConfig.gameHeight * 2
       break
   }
-  
+
   beam.endX = endX
   beam.endY = endY
-  
+
   // 检查激光与敌人的碰撞
   checkLaserCollisions(beam)
-  
+
   // 消耗能量
   gameState.laserEnergy -= weapon.energyCost
   gameState.laserEnergy = Math.max(0, gameState.laserEnergy)
@@ -650,7 +652,7 @@ const spawnSupplyBoxes = () => {
   if (Math.random() < gameConfig.supplyBoxSpawnRate) {
     const boxTypes = ['ammo', 'weapon']
     const boxType = boxTypes[Math.floor(Math.random() * boxTypes.length)]
-    
+
     const supplyBox = {
       x: Math.random() * (gameConfig.gameWidth - 30) + gameConfig.camera.x,
       y: -30,
@@ -660,7 +662,7 @@ const spawnSupplyBoxes = () => {
       rotation: 0,
       color: boxType === 'ammo' ? '#00ff00' : '#ff8800'
     }
-    
+
     gameObjects.supplyBoxes.push(supplyBox)
   }
 }
@@ -715,7 +717,7 @@ const collectSupplyBox = (box) => {
     gameState.weaponLevel = Math.min(gameState.weaponLevel + 1, 3)
     createCollectionEffect(box.x, box.y, `获得 ${weaponConfig[newWeapon].name}`, '#ff8800')
   }
-  
+
   // 创建收集特效
   createCollectionParticles(box.x, box.y, box.color)
 }
@@ -733,7 +735,7 @@ const checkCollisions = () => {
       }
     })
   })
-  
+
   // 敌人子弹击中玩家
   gameObjects.enemyBullets.forEach((bullet, bulletIndex) => {
     if (gameObjects.player && !gameObjects.player.invulnerable && isColliding(bullet, gameObjects.player)) {
@@ -746,7 +748,7 @@ const checkCollisions = () => {
       }
     }
   })
-  
+
   // 敌人撞击玩家
   gameObjects.enemies.forEach((enemy, enemyIndex) => {
     if (gameObjects.player && !gameObjects.player.invulnerable && isColliding(enemy, gameObjects.player)) {
@@ -759,7 +761,7 @@ const checkCollisions = () => {
       }
     }
   })
-  
+
   // 玩家收集补给箱
   gameObjects.supplyBoxes.forEach((box, boxIndex) => {
     if (gameObjects.player && isColliding(box, gameObjects.player)) {
@@ -767,30 +769,30 @@ const checkCollisions = () => {
       collectSupplyBox(box)
     }
   })
-  
+
   // 玩家子弹击中BOSS
   gameObjects.bullets.forEach((bullet, bulletIndex) => {
     gameObjects.bosses.forEach((boss, bossIndex) => {
       if (isColliding(bullet, boss)) {
         gameObjects.bullets.splice(bulletIndex, 1)
         boss.health -= bullet.damage || 1
-        
+
         // 创建击中特效
         createHitEffect(bullet.x, bullet.y)
-        
+
         if (boss.health <= 0) {
           // BOSS被击败
           gameObjects.bosses.splice(bossIndex, 1)
           gameState.score += 1000
           gameState.currentBoss = null
-          
+
           // 创建BOSS死亡特效
           createBossDeathEffect(boss.x, boss.y)
         }
       }
     })
   })
-  
+
   // BOSS子弹击中玩家
   gameObjects.bossBullets.forEach((bullet, bulletIndex) => {
     if (gameObjects.player && !gameObjects.player.invulnerable && isColliding(bullet, gameObjects.player)) {
@@ -803,7 +805,7 @@ const checkCollisions = () => {
       }
     }
   })
-  
+
   // BOSS撞击玩家
   gameObjects.bosses.forEach((boss, bossIndex) => {
     if (gameObjects.player && !gameObjects.player.invulnerable && isColliding(boss, gameObjects.player)) {
@@ -822,10 +824,10 @@ const spawnEnemies = () => {
   // 根据距离计算敌人生成率（距离越远，敌人越多）
   const difficultyMultiplier = 1 + Math.floor(gameState.distance / 1000) * 0.5
   const spawnRate = gameConfig.enemySpawnRate * difficultyMultiplier
-  
+
   if (Math.random() < spawnRate && gameObjects.enemies.length < gameConfig.maxEnemiesPerChunk * 2) {
     const spawnX = gameConfig.camera.x + gameConfig.gameWidth + 50
-    
+
     const enemy = {
       x: spawnX,
       y: 400,
@@ -847,16 +849,16 @@ const spawnEnemies = () => {
 const checkBossSpawnByTimer = (currentTime) => {
   // 如果已经有boss存在，不生成新boss
   if (gameObjects.bosses.length > 0) return
-  
+
   // 初始化时间戳
   if (gameState.lastBossSpawnAt === 0) {
     gameState.lastBossSpawnAt = currentTime
     return
   }
-  
+
   const elapsed = currentTime - gameState.lastBossSpawnAt
   if (elapsed < 2000) return
-  
+
   spawnBoss()
   gameState.lastBossSpawnAt = currentTime
 }
@@ -865,14 +867,14 @@ const spawnBoss = () => {
   const bossTypes = Object.keys(bossConfig.types)
   const bossType = bossTypes[Math.floor(Math.random() * bossTypes.length)]
   const bossTemplate = bossConfig.types[bossType]
-  
+
   // 动物形象、按玩家5倍大小（20倍太大了）
   const playerW = gameObjects.player ? gameObjects.player.width : 32
   const playerH = gameObjects.player ? gameObjects.player.height : 48
   const scale = 5
   const bossWidth = playerW * scale
   const bossHeight = playerH * scale
-  
+
   const boss = {
     x: gameConfig.camera.x + gameConfig.gameWidth - bossWidth - 50,
     y: 550 - bossHeight, // 让boss站在地面上（地面Y=550，boss底部贴地）
@@ -902,7 +904,7 @@ const spawnBoss = () => {
     transformMessage: '', // 变身提示消息
     messageTimer: 0 // 消息显示时间
   }
-  
+
   gameObjects.bosses.push(boss)
   createBossSpawnEffect(boss.x, boss.y)
 }
@@ -910,9 +912,9 @@ const spawnBoss = () => {
 // 生成地图块
 const generateMapChunks = () => {
   if (!gameConfig.infiniteMap) return
-  
+
   const currentChunk = Math.floor(gameState.distance / gameConfig.chunkSize)
-  
+
   // 生成当前块和前后各一块
   for (let i = currentChunk - 1; i <= currentChunk + 1; i++) {
     if (!gameState.generatedChunks.has(i)) {
@@ -926,7 +928,7 @@ const generateMapChunks = () => {
 const generateChunk = (chunkIndex) => {
   const chunkStartX = chunkIndex * gameConfig.chunkSize
   const chunkEndX = (chunkIndex + 1) * gameConfig.chunkSize
-  
+
   // 生成平台
   for (let x = chunkStartX; x < chunkEndX; x += 200) {
     if (Math.random() < 0.3) {
@@ -940,7 +942,7 @@ const generateChunk = (chunkIndex) => {
       gameObjects.platforms.push(platform)
     }
   }
-  
+
   // 确保有地面
   if (chunkIndex >= 0) {
     const ground = {
@@ -963,12 +965,12 @@ const updateBosses = () => {
     if (boss.transformCooldown > 0) boss.transformCooldown--
     if (boss.transformDuration > 0) boss.transformDuration--
     if (boss.messageTimer > 0) boss.messageTimer--
-    
+
     // BOSS AI - 智能行为
     if (gameObjects.player) {
       const distanceToPlayer = Math.abs(boss.x - gameObjects.player.x)
       const heightDifference = Math.abs(boss.y - gameObjects.player.y)
-      
+
       // 扑击逻辑
       if (boss.isPouncing) {
         updateBossPounce(boss)
@@ -985,7 +987,7 @@ const updateBosses = () => {
         } else {
           boss.vx = 0
         }
-        
+
         // 检查变身持续时间，自动变回
         if (boss.transformDuration <= 0 && boss.form === 'human') {
           boss.form = 'mech'
@@ -993,7 +995,7 @@ const updateBosses = () => {
           boss.messageTimer = 120 // 2秒显示时间
           createBossTransformEffect(boss.x + boss.width / 2, boss.y + boss.height / 2)
         }
-        
+
         // 智能动作选择
         if (boss.actionCooldown <= 0) {
           const action = chooseBossAction(boss, distanceToPlayer, heightDifference)
@@ -1001,21 +1003,21 @@ const updateBosses = () => {
         }
       }
     }
-    
+
     // 应用重力
     if (!boss.isPouncing) {
       boss.vy += gameConfig.gravity
     }
-    
+
     // 更新位置
     boss.x += boss.vx
     boss.y += boss.vy
-    
+
     // 检查平台碰撞
     if (!boss.isPouncing) {
       checkPlatformCollision(boss)
     }
-    
+
     // 普通射击
     boss.lastShot++
     if (boss.lastShot > 60 / boss.shootRate && gameObjects.player && !boss.isPouncing) {
@@ -1025,7 +1027,7 @@ const updateBosses = () => {
         boss.lastShot = 0
       }
     }
-    
+
     // 移除超出屏幕的BOSS
     if (boss.x < gameConfig.camera.x - 200) {
       gameObjects.bosses.splice(index, 1)
@@ -1039,27 +1041,27 @@ const updateBosses = () => {
 // 选择boss动作
 const chooseBossAction = (boss, distanceToPlayer, heightDifference) => {
   const actions = []
-  
+
   // 扑击动作（距离适中时）
   if (distanceToPlayer < 200 && distanceToPlayer > 80 && heightDifference < 100) {
     actions.push('pounce')
   }
-  
+
   // 激光攻击（距离较远时）
   if (distanceToPlayer > 150 && boss.laserCooldown <= 0) {
     actions.push('laser')
   }
-  
+
   // 变身（血量低于50%时）
   if (boss.health / boss.maxHealth < 0.5 && boss.transformCooldown <= 0) {
     actions.push('transform')
   }
-  
+
   // 随机选择动作
   if (actions.length > 0) {
     return actions[Math.floor(Math.random() * actions.length)]
   }
-  
+
   return 'none'
 }
 
@@ -1082,22 +1084,22 @@ const executeBossAction = (boss, action) => {
 // boss扑击
 const bossPounce = (boss) => {
   if (!gameObjects.player) return
-  
+
   boss.isPouncing = true
   boss.pounceTarget = {
     x: gameObjects.player.x,
     y: gameObjects.player.y
   }
-  
+
   // 计算扑击方向
   const dx = boss.pounceTarget.x - boss.x
   const dy = boss.pounceTarget.y - boss.y
   const distance = Math.sqrt(dx * dx + dy * dy)
-  
+
   // 设置扑击速度
   boss.vx = (dx / distance) * 8
   boss.vy = (dy / distance) * 8 - 5 // 向上跳跃
-  
+
   createBossPounceEffect(boss.x, boss.y)
 }
 
@@ -1107,13 +1109,13 @@ const updateBossPounce = (boss) => {
     boss.isPouncing = false
     return
   }
-  
+
   // 检查是否到达目标位置
   const distanceToTarget = Math.sqrt(
-    Math.pow(boss.x - boss.pounceTarget.x, 2) + 
+    Math.pow(boss.x - boss.pounceTarget.x, 2) +
     Math.pow(boss.y - boss.pounceTarget.y, 2)
   )
-  
+
   if (distanceToTarget < 30 || boss.onGround) {
     boss.isPouncing = false
     boss.pounceTarget = null
@@ -1126,9 +1128,9 @@ const updateBossPounce = (boss) => {
 // boss激光攻击
 const bossLaserAttack = (boss) => {
   if (!gameObjects.player) return
-  
+
   boss.laserCooldown = 300 // 5秒冷却
-  
+
   // 创建激光
   const laser = {
     x: boss.x + boss.width / 2,
@@ -1141,7 +1143,7 @@ const bossLaserAttack = (boss) => {
     maxLife: 60,
     color: '#ff0000'
   }
-  
+
   gameObjects.bossLaser = laser
   createBossLaserEffect(boss.x, boss.y)
 }
@@ -1149,28 +1151,28 @@ const bossLaserAttack = (boss) => {
 // boss变身
 const bossTransform = (boss) => {
   if (boss.transformCooldown > 0) return
-  
+
   // 显示变身提示
   boss.transformMessage = '我要变身了！'
   boss.messageTimer = 120 // 2秒显示时间
-  
+
   // 延迟变身（2秒后）
   setTimeout(() => {
     if (boss && gameObjects.bosses.includes(boss)) {
       // 切换形态
       boss.form = boss.form === 'mech' ? 'human' : 'mech'
-      
+
       // 变身时恢复一些血量
       boss.health = Math.min(boss.maxHealth, boss.health + boss.maxHealth * 0.2)
-      
+
       // 设置变身持续时间（10秒）
       boss.transformDuration = 600 // 10秒变身时间
-      
+
       // 创建变身特效
       createBossTransformEffect(boss.x + boss.width / 2, boss.y + boss.height / 2)
     }
   }, 2000)
-  
+
   // 设置冷却时间
   boss.transformCooldown = 1200 // 20秒冷却（变身提示2秒 + 变身10秒 + 冷却8秒）
 }
@@ -1178,29 +1180,29 @@ const bossTransform = (boss) => {
 // 更新BOSS激光
 const updateBossLaser = () => {
   if (!gameObjects.bossLaser) return
-  
+
   const laser = gameObjects.bossLaser
   laser.life--
-  
+
   if (laser.life <= 0) {
     gameObjects.bossLaser = null
     return
   }
-  
+
   // 检查激光与玩家的碰撞
   if (gameObjects.player) {
     const dx = laser.targetX - laser.x
     const dy = laser.targetY - laser.y
     const distance = Math.sqrt(dx * dx + dy * dy)
-    
+
     // 检查玩家是否在激光路径上
     const playerCenterX = gameObjects.player.x + gameObjects.player.width / 2
     const playerCenterY = gameObjects.player.y + gameObjects.player.height / 2
-    
+
     const distanceToLaser = Math.abs(
       (dy * playerCenterX - dx * playerCenterY + dx * laser.y - dy * laser.x) / distance
     )
-    
+
     if (distanceToLaser < laser.width && !gameObjects.player.invulnerable) {
       gameObjects.player.invulnerable = true
       gameObjects.player.invulnerableTime = 60
@@ -1217,9 +1219,9 @@ const updateBossBullets = () => {
   gameObjects.bossBullets = gameObjects.bossBullets.filter(bullet => {
     bullet.x += bullet.vx
     bullet.y += bullet.vy
-    
+
     // 移除超出边界的子弹
-    return bullet.x >= gameConfig.camera.x - 50 && 
+    return bullet.x >= gameConfig.camera.x - 50 &&
            bullet.x <= gameConfig.camera.x + gameConfig.gameWidth + 50 &&
            bullet.y >= -50 && bullet.y <= gameConfig.gameHeight + 50
   })
@@ -1228,16 +1230,16 @@ const updateBossBullets = () => {
 // BOSS射击
 const bossShoot = (boss) => {
   if (!gameObjects.player) return
-  
+
   // 计算瞄准玩家的方向
   const dx = gameObjects.player.x - boss.x
   const dy = gameObjects.player.y - boss.y
   const distance = Math.sqrt(dx * dx + dy * dy)
-  
+
   // 标准化方向向量
   const vx = (dx / distance) * boss.bulletSpeed
   const vy = (dy / distance) * boss.bulletSpeed
-  
+
   const bullet = {
     x: boss.x + boss.width / 2,
     y: boss.y + boss.height / 2,
@@ -1248,9 +1250,9 @@ const bossShoot = (boss) => {
     color: boss.bulletColor,
     damage: 2
   }
-  
+
   gameObjects.bossBullets.push(bullet)
-  
+
   // 创建射击特效
   createMuzzleFlash(bullet.x, bullet.y)
 }
@@ -1301,7 +1303,7 @@ const createBossDeathEffect = (x, y) => {
       color: '#ff4444'
     })
   }
-  
+
   // 创建文字特效
   createCollectionEffect(x, y, 'BOSS 击败!', '#ff0000')
 }
@@ -1373,25 +1375,25 @@ const createBossTransformEffect = (x, y) => {
 // 玩家射击
 const playerShoot = () => {
   if (!gameObjects.player) return
-  
+
   const player = gameObjects.player
   const weapon = weaponConfig[gameState.weaponType]
-  
+
   // 激光武器特殊处理
   if (gameState.weaponType === 'laser') {
     handleLaserShooting()
     return
   }
-  
+
   // 弹药无限时不检查弹药
   if (gameState.ammo !== Infinity && gameState.ammo < weapon.ammoCost) return
-  
+
   const muzzleX = player.x + (player.facing > 0 ? player.width : 0)
   const muzzleY = player.y + player.height / 2
-  
+
   // 方向调整：按住上方向键则向上射击
   const aimUp = !!keys['ArrowUp']
-  
+
   // 根据武器类型创建不同的子弹
   switch (gameState.weaponType) {
     case 'normal':
@@ -1404,11 +1406,11 @@ const playerShoot = () => {
       createSpreadBullet(muzzleX, muzzleY, player.facing, weapon, aimUp)
       break
   }
-  
+
   if (gameState.ammo !== Infinity) {
     gameState.ammo -= weapon.ammoCost
   }
-  
+
   // 创建射击粒子效果
   createMuzzleFlash(muzzleX, muzzleY)
 }
@@ -1416,13 +1418,13 @@ const playerShoot = () => {
 // 处理激光射击
 const handleLaserShooting = () => {
   if (!gameObjects.player || gameState.laserEnergy <= 0) return
-  
+
   const player = gameObjects.player
   const weapon = weaponConfig.laser
   const muzzleX = player.x + (player.facing > 0 ? player.width : 0)
   const muzzleY = player.y + player.height / 2
   const aimUp = !!keys['ArrowUp']
-  
+
   // 创建或更新激光射线
   if (!gameObjects.laserBeam) {
     gameObjects.laserBeam = {
@@ -1520,7 +1522,7 @@ const enemyShoot = (enemy) => {
     vy: 0,
     color: '#ff8800'
   }
-  
+
   gameObjects.enemyBullets.push(bullet)
 }
 
@@ -1567,16 +1569,16 @@ const isColliding = (obj1, obj2) => {
 // 激光碰撞检测
 const checkLaserCollisions = (beam) => {
   if (!beam || !beam.active) return
-  
+
   // 检查激光与敌人的碰撞
   gameObjects.enemies.forEach((enemy, index) => {
     if (isLaserHittingTarget(beam, enemy)) {
       // 对敌人造成持续伤害
       enemy.health = (enemy.health || 1) - beam.damage * 0.1 // 每帧造成少量伤害
-      
+
       // 创建击中特效
       createHitEffect(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2)
-      
+
       // 如果敌人死亡
       if (enemy.health <= 0) {
         gameObjects.enemies.splice(index, 1)
@@ -1585,16 +1587,16 @@ const checkLaserCollisions = (beam) => {
       }
     }
   })
-  
+
   // 检查激光与BOSS的碰撞
   gameObjects.bosses.forEach((boss, index) => {
     if (isLaserHittingTarget(beam, boss)) {
       // 对BOSS造成持续伤害
       boss.health -= beam.damage * 0.2 // BOSS每帧受到更多伤害
-      
+
       // 创建击中特效
       createHitEffect(boss.x + boss.width / 2, boss.y + boss.height / 2)
-      
+
       // 如果BOSS死亡
       if (boss.health <= 0) {
         gameObjects.bosses.splice(index, 1)
@@ -1612,7 +1614,7 @@ const isLaserHittingTarget = (beam, target) => {
   const beamRight = Math.max(beam.startX, beam.endX)
   const beamTop = Math.min(beam.startY, beam.endY)
   const beamBottom = Math.max(beam.startY, beam.endY)
-  
+
   return beamLeft < target.x + target.width &&
          beamRight > target.x &&
          beamTop < target.y + target.height &&
@@ -1632,78 +1634,78 @@ const updateCamera = () => {
 const render = () => {
   const ctx = gameState.ctx
   const camera = gameConfig.camera
-  
+
   // 清空画布
   ctx.fillStyle = '#87CEEB'
   ctx.fillRect(0, 0, gameConfig.gameWidth, gameConfig.gameHeight)
-  
+
   // 绘制背景
   drawBackground(camera)
-  
+
   // 保存上下文
   ctx.save()
-  
+
   // 应用摄像机变换
   ctx.translate(-camera.x, -camera.y)
-  
+
   // 绘制平台
   gameObjects.platforms.forEach(platform => {
     drawPlatform(platform)
   })
-  
+
   // 绘制玩家
   if (gameObjects.player) {
     drawPlayer(gameObjects.player)
   }
-  
+
   // 绘制敌人
   gameObjects.enemies.forEach(enemy => {
     drawEnemy(enemy)
   })
-  
+
   // 绘制子弹
   gameObjects.bullets.forEach(bullet => {
     drawBullet(bullet)
   })
-  
+
   // 绘制敌人子弹
   gameObjects.enemyBullets.forEach(bullet => {
     drawBullet(bullet)
   })
-  
+
   // 绘制BOSS子弹
   gameObjects.bossBullets.forEach(bullet => {
     drawBullet(bullet)
   })
-  
+
   // 绘制BOSS
   gameObjects.bosses.forEach(boss => {
     drawBoss(boss)
   })
-  
+
   // 绘制补给箱
   gameObjects.supplyBoxes.forEach(box => {
     drawSupplyBox(box)
   })
-  
+
   // 绘制粒子效果
   gameObjects.particles.forEach(particle => {
     drawParticle(particle)
   })
-  
+
   // 绘制激光射线
   if (gameObjects.laserBeam && gameObjects.laserBeam.active) {
     drawLaserBeam(gameObjects.laserBeam)
   }
-  
+
   // 绘制BOSS激光
   if (gameObjects.bossLaser) {
     drawBossLaser(gameObjects.bossLaser)
   }
-  
+
   // 恢复上下文
   ctx.restore()
-  
+
   // 绘制UI（不受摄像机影响）
   drawUI()
 }
@@ -1711,15 +1713,15 @@ const render = () => {
 // 绘制背景
 const drawBackground = (camera) => {
   const ctx = gameState.ctx
-  
+
   // 简单的渐变背景
   const gradient = ctx.createLinearGradient(0, 0, 0, gameConfig.gameHeight)
   gradient.addColorStop(0, '#87CEEB')
   gradient.addColorStop(1, '#98FB98')
-  
+
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, gameConfig.gameWidth, gameConfig.gameHeight)
-  
+
   // 绘制云朵
   ctx.fillStyle = 'rgba(255, 255, 255, 0.8)'
   for (let i = 0; i < 5; i++) {
@@ -1745,7 +1747,7 @@ const drawPlatform = (platform) => {
   const ctx = gameState.ctx
   ctx.fillStyle = platform.type === 'ground' ? '#8B4513' : '#654321'
   ctx.fillRect(platform.x, platform.y, platform.width, platform.height)
-  
+
   // 绘制平台边框
   ctx.strokeStyle = '#000'
   ctx.lineWidth = 2
@@ -1755,21 +1757,21 @@ const drawPlatform = (platform) => {
 // 绘制玩家（火柴人形态）
 const drawPlayer = (player) => {
   const ctx = gameState.ctx
-  
+
   // 无敌闪烁效果
   if (player.invulnerable && Math.floor(player.invulnerableTime / 5) % 2) {
     ctx.globalAlpha = 0.5
   }
-  
+
   const cx = player.x + player.width / 2
   const cy = player.y + player.height / 2
-  
+
   // 设置线条样式
   ctx.strokeStyle = '#000'
   ctx.lineWidth = 3
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
-  
+
   // 头部（圆形）
   const headX = cx
   const headY = player.y + player.height * 0.15
@@ -1777,7 +1779,7 @@ const drawPlayer = (player) => {
   ctx.beginPath()
   ctx.arc(headX, headY, headSize, 0, Math.PI * 2)
   ctx.stroke()
-  
+
   // 身体（直线）
   const bodyStartY = headY + headSize
   const bodyEndY = player.y + player.height * 0.6
@@ -1785,11 +1787,11 @@ const drawPlayer = (player) => {
   ctx.moveTo(headX, bodyStartY)
   ctx.lineTo(headX, bodyEndY)
   ctx.stroke()
-  
+
   // 手臂 - 根据动画帧调整位置
   const armSwing = player.isMoving ? Math.sin(player.animationFrame * 0.8) * 15 : 0
   const shoulderY = bodyStartY + (bodyEndY - bodyStartY) * 0.2
-  
+
   // 左臂
   const leftArmEndX = headX - 15 + armSwing
   const leftArmEndY = shoulderY + 10
@@ -1797,7 +1799,7 @@ const drawPlayer = (player) => {
   ctx.moveTo(headX, shoulderY)
   ctx.lineTo(leftArmEndX, leftArmEndY)
   ctx.stroke()
-  
+
   // 右臂
   const rightArmEndX = headX + 15 - armSwing
   const rightArmEndY = shoulderY + 10
@@ -1805,17 +1807,17 @@ const drawPlayer = (player) => {
   ctx.moveTo(headX, shoulderY)
   ctx.lineTo(rightArmEndX, rightArmEndY)
   ctx.stroke()
-  
+
   // 腿部 - 根据动画帧调整位置（奔跑效果）
   let leftLegOffset = 0
   let rightLegOffset = 0
-  
+
   if (player.isMoving && player.onGround) {
     const legSwing = Math.sin(player.animationFrame * 0.8) * 20 // 增大摆动幅度
     leftLegOffset = legSwing
     rightLegOffset = -legSwing
   }
-  
+
   // 左腿
   const leftLegEndX = headX - 10 + leftLegOffset
   const leftLegEndY = player.y + player.height - 10
@@ -1823,7 +1825,7 @@ const drawPlayer = (player) => {
   ctx.moveTo(headX, bodyEndY)
   ctx.lineTo(leftLegEndX, leftLegEndY)
   ctx.stroke()
-  
+
   // 右腿
   const rightLegEndX = headX + 10 + rightLegOffset
   const rightLegEndY = player.y + player.height - 10
@@ -1831,7 +1833,7 @@ const drawPlayer = (player) => {
   ctx.moveTo(headX, bodyEndY)
   ctx.lineTo(rightLegEndX, rightLegEndY)
   ctx.stroke()
-  
+
   // 武器（简单的线条）
   ctx.lineWidth = 2
   const weaponStartX = rightArmEndX
@@ -1842,29 +1844,29 @@ const drawPlayer = (player) => {
   ctx.moveTo(weaponStartX, weaponStartY)
   ctx.lineTo(weaponEndX, weaponEndY)
   ctx.stroke()
-  
+
   // 眼睛（小点）
   ctx.fillStyle = '#000'
   ctx.beginPath()
   ctx.arc(headX - 3, headY - 2, 1, 0, Math.PI * 2)
   ctx.arc(headX + 3, headY - 2, 1, 0, Math.PI * 2)
   ctx.fill()
-  
+
   ctx.globalAlpha = 1
 }
 
 // 绘制敌人
 const drawEnemy = (enemy) => {
   const ctx = gameState.ctx
-  
+
   // 绘制敌人身体
   ctx.fillStyle = enemy.color
   ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height)
-  
+
   // 绘制敌人头部
   ctx.fillStyle = '#FF6B6B'
   ctx.fillRect(enemy.x + 2, enemy.y - 6, enemy.width - 4, 10)
-  
+
   // 绘制武器
   ctx.fillStyle = '#333'
   const weaponX = enemy.x + (enemy.facing > 0 ? enemy.width : -6)
@@ -1875,13 +1877,13 @@ const drawEnemy = (enemy) => {
 const drawBoss = (boss) => {
   const ctx = gameState.ctx
   ctx.save()
-  
+
   const cx = boss.x + boss.width / 2
   const cy = boss.y + boss.height / 2
-  
+
   // 根据形态选择颜色
   let primaryColor, secondaryColor, accentColor
-  
+
   if (boss.form === 'human') {
     // 人形态颜色
     primaryColor = '#8B4513' // 棕色皮肤
@@ -1893,113 +1895,113 @@ const drawBoss = (boss) => {
     secondaryColor = '#666666'
     accentColor = '#ff0000'
   }
-  
+
   if (boss.form === 'human') {
     // 人形态绘制
     // 身体
     ctx.fillStyle = primaryColor
     ctx.fillRect(boss.x + boss.width * 0.3, boss.y + boss.height * 0.3, boss.width * 0.4, boss.height * 0.5)
-    
+
     // 头部
     const headX = cx
     const headY = boss.y + boss.height * 0.1
     const headSize = boss.width * 0.2
-    
+
     ctx.fillStyle = primaryColor
     ctx.beginPath()
     ctx.arc(headX, headY, headSize, 0, Math.PI * 2)
     ctx.fill()
-    
+
     // 眼睛
     ctx.fillStyle = accentColor
     ctx.beginPath()
     ctx.arc(headX - headSize * 0.3, headY - headSize * 0.2, headSize * 0.1, 0, Math.PI * 2)
     ctx.arc(headX + headSize * 0.3, headY - headSize * 0.2, headSize * 0.1, 0, Math.PI * 2)
     ctx.fill()
-    
+
     // 手臂
     ctx.fillStyle = primaryColor
     ctx.fillRect(boss.x + boss.width * 0.1, boss.y + boss.height * 0.4, boss.width * 0.15, boss.height * 0.3)
     ctx.fillRect(boss.x + boss.width * 0.75, boss.y + boss.height * 0.4, boss.width * 0.15, boss.height * 0.3)
-    
+
     // 腿部
     ctx.fillStyle = primaryColor
     ctx.fillRect(boss.x + boss.width * 0.35, boss.y + boss.height * 0.8, boss.width * 0.1, boss.height * 0.2)
     ctx.fillRect(boss.x + boss.width * 0.55, boss.y + boss.height * 0.8, boss.width * 0.1, boss.height * 0.2)
-    
+
   } else {
     // 机甲形态绘制
     // 机甲躯干（主体）
     ctx.fillStyle = primaryColor
     ctx.fillRect(boss.x + boss.width * 0.2, boss.y + boss.height * 0.2, boss.width * 0.6, boss.height * 0.6)
-    
+
     // 机甲头部
     const headX = cx
     const headY = boss.y + boss.height * 0.1
     const headWidth = boss.width * 0.4
     const headHeight = boss.height * 0.3
-    
+
     ctx.fillStyle = primaryColor
     ctx.fillRect(headX - headWidth / 2, headY, headWidth, headHeight)
-    
+
     // 机甲头部装甲
     ctx.fillStyle = secondaryColor
     ctx.fillRect(headX - headWidth / 2 + 5, headY + 5, headWidth - 10, headHeight - 10)
-    
+
     // 机甲眼睛（发光）
     ctx.fillStyle = accentColor
     ctx.beginPath()
     ctx.arc(headX - headWidth * 0.2, headY + headHeight * 0.3, headWidth * 0.08, 0, Math.PI * 2)
     ctx.arc(headX + headWidth * 0.2, headY + headHeight * 0.3, headWidth * 0.08, 0, Math.PI * 2)
     ctx.fill()
-    
+
     // 眼睛光晕效果
     ctx.fillStyle = '#ffaaaa'
     ctx.beginPath()
     ctx.arc(headX - headWidth * 0.2, headY + headHeight * 0.3, headWidth * 0.12, 0, Math.PI * 2)
     ctx.arc(headX + headWidth * 0.2, headY + headHeight * 0.3, headWidth * 0.12, 0, Math.PI * 2)
     ctx.fill()
-  } else {
+
     // 机甲肩膀装甲
     ctx.fillStyle = secondaryColor
     ctx.fillRect(boss.x + boss.width * 0.1, boss.y + boss.height * 0.25, boss.width * 0.15, boss.height * 0.3)
     ctx.fillRect(boss.x + boss.width * 0.75, boss.y + boss.height * 0.25, boss.width * 0.15, boss.height * 0.3)
-    
+
     // 机甲手臂
     ctx.fillStyle = primaryColor
     // 左臂
     ctx.fillRect(boss.x + boss.width * 0.05, boss.y + boss.height * 0.3, boss.width * 0.2, boss.height * 0.4)
     // 右臂
     ctx.fillRect(boss.x + boss.width * 0.75, boss.y + boss.height * 0.3, boss.width * 0.2, boss.height * 0.4)
-    
+
     // 机甲腿部
     ctx.fillStyle = primaryColor
     // 左腿
     ctx.fillRect(boss.x + boss.width * 0.25, boss.y + boss.height * 0.8, boss.width * 0.15, boss.height * 0.2)
     // 右腿
     ctx.fillRect(boss.x + boss.width * 0.6, boss.y + boss.height * 0.8, boss.width * 0.15, boss.height * 0.2)
-    
+
     // 机甲脚部
     ctx.fillStyle = secondaryColor
     ctx.fillRect(boss.x + boss.width * 0.2, boss.y + boss.height * 0.95, boss.width * 0.25, boss.height * 0.05)
     ctx.fillRect(boss.x + boss.width * 0.55, boss.y + boss.height * 0.95, boss.width * 0.25, boss.height * 0.05)
-    
+
     // 机甲武器（激光炮）
     ctx.fillStyle = '#333333'
     const weaponX = boss.x + (boss.facing > 0 ? boss.width * 0.9 : boss.width * 0.1)
     const weaponY = boss.y + boss.height * 0.4
     ctx.fillRect(weaponX, weaponY, boss.width * 0.15, boss.height * 0.1)
-    
+
     // 武器发光效果
     ctx.fillStyle = accentColor
     ctx.fillRect(weaponX + (boss.facing > 0 ? boss.width * 0.15 : -boss.width * 0.05), weaponY + boss.height * 0.02, boss.width * 0.05, boss.height * 0.06)
-    
+
     // 机甲装甲线条
     ctx.strokeStyle = '#000000'
     ctx.lineWidth = 2
     ctx.strokeRect(boss.x + boss.width * 0.2, boss.y + boss.height * 0.2, boss.width * 0.6, boss.height * 0.6)
     ctx.strokeRect(headX - headWidth / 2, headY, headWidth, headHeight)
-    
+
     // 机甲关节（圆形）
     ctx.fillStyle = secondaryColor
     ctx.beginPath()
@@ -2007,30 +2009,30 @@ const drawBoss = (boss) => {
     ctx.arc(boss.x + boss.width * 0.15, boss.y + boss.height * 0.5, boss.width * 0.03, 0, Math.PI * 2)
     ctx.arc(boss.x + boss.width * 0.85, boss.y + boss.height * 0.5, boss.width * 0.03, 0, Math.PI * 2)
     ctx.fill()
-    
+
     // 机甲能量核心（胸部发光）
     ctx.fillStyle = accentColor
     ctx.beginPath()
     ctx.arc(cx, boss.y + boss.height * 0.4, boss.width * 0.08, 0, Math.PI * 2)
     ctx.fill()
-    
+
     // 能量核心光晕
     ctx.fillStyle = '#ffaaaa'
     ctx.beginPath()
     ctx.arc(cx, boss.y + boss.height * 0.4, boss.width * 0.12, 0, Math.PI * 2)
     ctx.fill()
-    
+
     // 机甲推进器（背部）
     ctx.fillStyle = '#444444'
     ctx.fillRect(boss.x + boss.width * 0.1, boss.y + boss.height * 0.3, boss.width * 0.1, boss.height * 0.2)
     ctx.fillRect(boss.x + boss.width * 0.8, boss.y + boss.height * 0.3, boss.width * 0.1, boss.height * 0.2)
-    
+
     // 推进器火焰效果
     ctx.fillStyle = '#ff8800'
     ctx.fillRect(boss.x + boss.width * 0.1, boss.y + boss.height * 0.5, boss.width * 0.1, boss.height * 0.1)
     ctx.fillRect(boss.x + boss.width * 0.8, boss.y + boss.height * 0.5, boss.width * 0.1, boss.height * 0.1)
   }
-  
+
   // 血条
   const barWidth = Math.max(120, boss.width * 0.6)
   const barHeight = 10
@@ -2044,7 +2046,7 @@ const drawBoss = (boss) => {
   ctx.strokeStyle = '#fff'
   ctx.lineWidth = 2
   ctx.strokeRect(barX, barY, barWidth, barHeight)
-  
+
   // 显示变身消息
   if (boss.messageTimer > 0 && boss.transformMessage) {
     ctx.fillStyle = '#ffffff'
@@ -2055,7 +2057,7 @@ const drawBoss = (boss) => {
     ctx.strokeText(boss.transformMessage, cx, boss.y - 40)
     ctx.fillText(boss.transformMessage, cx, boss.y - 40)
   }
-  
+
   ctx.restore()
 }
 
@@ -2069,35 +2071,35 @@ const drawBullet = (bullet) => {
 // 绘制补给箱
 const drawSupplyBox = (box) => {
   const ctx = gameState.ctx
-  
+
   // 保存上下文
   ctx.save()
-  
+
   // 移动到补给箱中心并旋转
   ctx.translate(box.x + box.width / 2, box.y + box.height / 2)
   ctx.rotate(box.rotation)
-  
+
   // 绘制补给箱主体
   ctx.fillStyle = box.color
   ctx.fillRect(-box.width / 2, -box.height / 2, box.width, box.height)
-  
+
   // 绘制边框
   ctx.strokeStyle = '#fff'
   ctx.lineWidth = 2
   ctx.strokeRect(-box.width / 2, -box.height / 2, box.width, box.height)
-  
+
   // 绘制图标
   ctx.fillStyle = '#fff'
   ctx.font = 'bold 16px Arial'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  
+
   if (box.type === 'ammo') {
     ctx.fillText('A', 0, 0)
   } else if (box.type === 'weapon') {
     ctx.fillText('W', 0, 0)
   }
-  
+
   // 恢复上下文
   ctx.restore()
 }
@@ -2106,7 +2108,7 @@ const drawSupplyBox = (box) => {
 const drawParticle = (particle) => {
   const ctx = gameState.ctx
   ctx.globalAlpha = particle.alpha
-  
+
   if (particle.isText) {
     // 绘制文本粒子
     ctx.fillStyle = particle.color
@@ -2118,7 +2120,7 @@ const drawParticle = (particle) => {
     ctx.fillStyle = particle.color
     ctx.fillRect(particle.x, particle.y, 3, 3)
   }
-  
+
   ctx.globalAlpha = 1
 }
 
@@ -2126,13 +2128,13 @@ const drawParticle = (particle) => {
 const drawLaserBeam = (beam) => {
   const ctx = gameState.ctx
   ctx.save()
-  
+
   // 创建激光渐变效果
   const gradient = ctx.createLinearGradient(beam.startX, beam.startY, beam.endX, beam.endY)
   gradient.addColorStop(0, beam.color)
   gradient.addColorStop(0.5, '#ffffff')
   gradient.addColorStop(1, beam.color)
-  
+
   // 绘制激光核心
   ctx.strokeStyle = gradient
   ctx.lineWidth = beam.width
@@ -2141,7 +2143,7 @@ const drawLaserBeam = (beam) => {
   ctx.moveTo(beam.startX, beam.startY)
   ctx.lineTo(beam.endX, beam.endY)
   ctx.stroke()
-  
+
   // 绘制激光外圈（更亮的效果）
   ctx.strokeStyle = '#ffffff'
   ctx.lineWidth = beam.width * 0.3
@@ -2150,7 +2152,7 @@ const drawLaserBeam = (beam) => {
   ctx.moveTo(beam.startX, beam.startY)
   ctx.lineTo(beam.endX, beam.endY)
   ctx.stroke()
-  
+
   // 绘制激光光晕效果
   ctx.strokeStyle = beam.color
   ctx.lineWidth = beam.width * 2
@@ -2159,7 +2161,7 @@ const drawLaserBeam = (beam) => {
   ctx.moveTo(beam.startX, beam.startY)
   ctx.lineTo(beam.endX, beam.endY)
   ctx.stroke()
-  
+
   ctx.restore()
 }
 
@@ -2167,13 +2169,13 @@ const drawLaserBeam = (beam) => {
 const drawBossLaser = (laser) => {
   const ctx = gameState.ctx
   ctx.save()
-  
+
   // 创建激光渐变效果
   const gradient = ctx.createLinearGradient(laser.x, laser.y, laser.targetX, laser.targetY)
   gradient.addColorStop(0, laser.color)
   gradient.addColorStop(0.5, '#ffffff')
   gradient.addColorStop(1, laser.color)
-  
+
   // 绘制激光核心
   ctx.strokeStyle = gradient
   ctx.lineWidth = laser.width
@@ -2182,7 +2184,7 @@ const drawBossLaser = (laser) => {
   ctx.moveTo(laser.x, laser.y)
   ctx.lineTo(laser.targetX, laser.targetY)
   ctx.stroke()
-  
+
   // 绘制激光外圈
   ctx.strokeStyle = '#ffffff'
   ctx.lineWidth = laser.width * 0.4
@@ -2191,7 +2193,7 @@ const drawBossLaser = (laser) => {
   ctx.moveTo(laser.x, laser.y)
   ctx.lineTo(laser.targetX, laser.targetY)
   ctx.stroke()
-  
+
   // 绘制激光光晕效果
   ctx.strokeStyle = laser.color
   ctx.lineWidth = laser.width * 3
@@ -2200,7 +2202,7 @@ const drawBossLaser = (laser) => {
   ctx.moveTo(laser.x, laser.y)
   ctx.lineTo(laser.targetX, laser.targetY)
   ctx.stroke()
-  
+
   // 激光能量波动效果
   const waveOffset = Math.sin(Date.now() * 0.01) * 2
   ctx.strokeStyle = '#ffaaaa'
@@ -2210,27 +2212,27 @@ const drawBossLaser = (laser) => {
   ctx.moveTo(laser.x + waveOffset, laser.y)
   ctx.lineTo(laser.targetX + waveOffset, laser.targetY)
   ctx.stroke()
-  
+
   ctx.restore()
 }
 
 // 绘制UI
 const drawUI = () => {
   const ctx = gameState.ctx
-  
+
   // 绘制生命值条（基于100条命）
   ctx.fillStyle = '#ff0000'
   ctx.fillRect(20, 20, 200, 20)
   ctx.fillStyle = '#00ff00'
   ctx.fillRect(20, 20, Math.min(gameState.lives / 100, 1) * 200, 20)
-  
+
   // 绘制弹药条（无限弹药显示满条）
   ctx.fillStyle = '#666'
   ctx.fillRect(20, 50, 200, 15)
   ctx.fillStyle = '#ffff00'
   const ammoPercent = gameState.ammo === Infinity ? 1 : Math.min(gameState.ammo / 100, 1)
   ctx.fillRect(20, 50, ammoPercent * 200, 15)
-  
+
   // 绘制激光能量条（仅在激光武器时显示）
   if (gameState.weaponType === 'laser') {
     ctx.fillStyle = '#333'
@@ -2238,34 +2240,34 @@ const drawUI = () => {
     ctx.fillStyle = '#ff00ff'
     const energyPercent = Math.min(gameState.laserEnergy / weaponConfig.laser.maxEnergy, 1)
     ctx.fillRect(20, 75, energyPercent * 200, 15)
-    
+
     // 绘制能量条边框
     ctx.strokeStyle = '#fff'
     ctx.lineWidth = 2
     ctx.strokeRect(20, 75, 200, 15)
   }
-  
+
   // 绘制武器信息
   const weapon = weaponConfig[gameState.weaponType]
   ctx.fillStyle = weapon.color
   ctx.font = 'bold 16px Arial'
   ctx.fillText(`武器: ${weapon.name} Lv.${gameState.weaponLevel}`, 20, 85)
-  
+
   // 绘制分数
   ctx.fillStyle = '#fff'
   ctx.font = '20px Arial'
   ctx.fillText(`分数: ${gameState.score}`, gameConfig.gameWidth - 150, 30)
-  
+
   // 绘制弹药数量
   ctx.fillStyle = '#fff'
   ctx.font = '16px Arial'
   ctx.fillText(`弹药: ${gameState.ammo === Infinity ? '∞' : gameState.ammo}`, gameConfig.gameWidth - 150, 55)
-  
+
   // 绘制距离
   ctx.fillStyle = '#fff'
   ctx.font = '16px Arial'
   ctx.fillText(`距离: ${Math.floor(gameState.distance)}m`, gameConfig.gameWidth - 150, 80)
-  
+
   // 绘制BOSS信息
   if (gameState.currentBoss) {
     ctx.fillStyle = '#ff0000'
@@ -2277,7 +2279,7 @@ const drawUI = () => {
 // 键盘事件处理
 const handleKeyDown = (event) => {
   keys[event.key] = true
-  
+
   if (event.key === 'c' || event.key === 'C') {
     event.preventDefault()
     // 激光武器需要持续按住，其他武器单次射击
@@ -2285,7 +2287,7 @@ const handleKeyDown = (event) => {
       playerShoot()
     }
   }
-  
+
   if (event.key === 'x' || event.key === 'X' || event.key === 'ArrowUp' || event.key === ' ') {
     // 跳跃按键在按下时触发，由updatePlayer读取状态，这里阻止默认滚动
     event.preventDefault()
@@ -2294,7 +2296,7 @@ const handleKeyDown = (event) => {
   if (event.key === 'r' || event.key === 'R') {
     restartGame()
   }
-  
+
   if (event.key === 'p' || event.key === 'P') {
     gameState.paused = !gameState.paused
   }
@@ -2346,7 +2348,7 @@ onUnmounted(() => {
 .game-header h1 {
   font-size: 2.5em;
   margin: 0 0 10px 0;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
   color: #ff6b6b;
 }
 
@@ -2362,14 +2364,14 @@ onUnmounted(() => {
   position: relative;
   border: 3px solid #fff;
   border-radius: 10px;
-  box-shadow: 0 0 20px rgba(255,255,255,0.3);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
   margin-bottom: 20px;
   overflow: hidden;
 }
 
 .game-container canvas {
   display: block;
-  background: #87CEEB;
+  background: #87ceeb;
   border-radius: 7px;
 }
 
@@ -2383,7 +2385,8 @@ onUnmounted(() => {
   font-size: 1.1em;
 }
 
-.game-over, .game-paused {
+.game-over,
+.game-paused {
   position: fixed;
   top: 50%;
   left: 50%;
@@ -2393,17 +2396,18 @@ onUnmounted(() => {
   border-radius: 15px;
   text-align: center;
   border: 2px solid #fff;
-  box-shadow: 0 0 30px rgba(255,255,255,0.3);
+  box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
 }
 
-.game-over h2, .game-paused h2 {
+.game-over h2,
+.game-paused h2 {
   color: #ff4444;
   margin-bottom: 20px;
   font-size: 2em;
 }
 
 .game-over button {
-  background: #4CAF50;
+  background: #4caf50;
   color: white;
   border: none;
   padding: 15px 30px;
@@ -2441,7 +2445,7 @@ canvas:focus {
   padding: 30px;
   border-radius: 15px;
   border: 2px solid #fff;
-  box-shadow: 0 0 30px rgba(255,255,255,0.3);
+  box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
   min-width: 350px;
   max-width: 400px;
 }
@@ -2451,7 +2455,7 @@ canvas:focus {
   text-align: center;
   margin-bottom: 30px;
   font-size: 2em;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 .setting-group {
@@ -2492,7 +2496,7 @@ canvas:focus {
 }
 
 .start-button {
-  background: linear-gradient(135deg, #4CAF50, #45a049);
+  background: linear-gradient(135deg, #4caf50, #45a049);
   color: white;
   border: none;
   padding: 15px 40px;
@@ -2505,7 +2509,7 @@ canvas:focus {
 }
 
 .start-button:hover {
-  background: linear-gradient(135deg, #45a049, #4CAF50);
+  background: linear-gradient(135deg, #45a049, #4caf50);
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
 }
