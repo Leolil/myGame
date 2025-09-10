@@ -8,13 +8,16 @@ const routes = [
     component: HomeView,
   },
   {
-    path: "/about",
-    name: "about",
-    // route level code-splitting
-    // this generates a separate chunk (about.[hash].js) for this route
-    // which is lazy-loaded when the route is visited.
+    path: "/tank-game",
+    name: "tank-game",
     component: () =>
-      import(/* webpackChunkName: "about" */ "../views/AboutView.vue"),
+      import(/* webpackChunkName: "tank-game" */ "../views/TankGame.vue"),
+  },
+  {
+    path: "/contra-game",
+    name: "contra-game",
+    component: () =>
+      import(/* webpackChunkName: "contra-game" */ "../views/ContraGame.vue"),
   },
 ];
 
